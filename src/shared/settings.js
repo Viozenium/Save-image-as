@@ -18,9 +18,10 @@ export async function writeSettings(values) {
 }
 
 // Notifica il cambio di una singola chiave nell'area "sync".
+// Se la chiave viene rimossa newValue è undefined, in quel caso vale il default.
 export function onSettingChanged(key, callback) {
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "sync") return;
-    if (changes[key]) callback(changes[key].newValue);
+    if (changes[key]) callback(changes[key].newValue ?? DEFAULTS[key]);
   });
 }

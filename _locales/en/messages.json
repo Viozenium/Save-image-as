@@ -1,0 +1,92 @@
+{
+  "extDescription": {
+    "message": "Save images as JPG, PNG or WebP via context menu."
+  },
+  "htmlLang": {
+    "message": "en"
+  },
+  "menuSaveAs": {
+    "message": "Save image as..."
+  },
+  "menuSaveAsFormat": {
+    "message": "Save image as $FORMAT$",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "JPG"
+      }
+    }
+  },
+  "notifyTitle": {
+    "message": "Image not saved"
+  },
+  "notifySettings": {
+    "message": "Could not read the settings. Try again."
+  },
+  "notifyConversion": {
+    "message": "Could not convert the image. The original file was not downloaded: without conversion it cannot be made safe."
+  },
+  "notifyDownload": {
+    "message": "The image was converted, but the browser could not save the file."
+  },
+  "optionsTitle": {
+    "message": "Settings: Save Image As"
+  },
+  "optionsSubtitle": {
+    "message": "Converts and sanitizes images as they are saved."
+  },
+  "sectionFormat": {
+    "message": "Save format"
+  },
+  "modeMenu": {
+    "message": "Ask every time"
+  },
+  "modeMenuDesc": {
+    "message": "Shows a submenu with JPG, PNG and WebP"
+  },
+  "modeJpeg": {
+    "message": "Always save as JPG"
+  },
+  "modeJpegDesc": {
+    "message": "Compressed, no transparency"
+  },
+  "modePng": {
+    "message": "Always save as PNG"
+  },
+  "modePngDesc": {
+    "message": "Lossless, supports transparency"
+  },
+  "modeWebp": {
+    "message": "Always save as WebP"
+  },
+  "modeWebpDesc": {
+    "message": "Modern, great quality-to-size ratio"
+  },
+  "sectionQuality": {
+    "message": "Compression quality"
+  },
+  "qualityNote": {
+    "message": "PNG is lossless: quality does not apply."
+  },
+  "sectionTheme": {
+    "message": "Appearance"
+  },
+  "themeLight": {
+    "message": "Light"
+  },
+  "themeDark": {
+    "message": "Dark"
+  },
+  "themeAuto": {
+    "message": "Automatic"
+  },
+  "statusSaved": {
+    "message": "Settings saved ✓"
+  },
+  "statusSaveFailed": {
+    "message": "Settings not saved, try again shortly."
+  },
+  "statusLoadFailed": {
+    "message": "Could not load the settings, reload the page."
+  }
+}

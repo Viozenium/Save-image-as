@@ -1,0 +1,92 @@
+{
+  "extDescription": {
+    "message": "Salva le immagini in JPG, PNG o WebP dal menu contestuale."
+  },
+  "htmlLang": {
+    "message": "it"
+  },
+  "menuSaveAs": {
+    "message": "Salva immagine come..."
+  },
+  "menuSaveAsFormat": {
+    "message": "Salva immagine come $FORMAT$",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "JPG"
+      }
+    }
+  },
+  "notifyTitle": {
+    "message": "Salvataggio non riuscito"
+  },
+  "notifySettings": {
+    "message": "Impossibile leggere le impostazioni. Riprova."
+  },
+  "notifyConversion": {
+    "message": "Impossibile convertire l'immagine. Il file originale non è stato scaricato: senza conversione non può essere reso sicuro."
+  },
+  "notifyDownload": {
+    "message": "L'immagine è stata convertita, ma il browser non è riuscito a salvare il file."
+  },
+  "optionsTitle": {
+    "message": "Impostazioni: Save Image As"
+  },
+  "optionsSubtitle": {
+    "message": "Converte e sanifica le immagini al momento del salvataggio."
+  },
+  "sectionFormat": {
+    "message": "Formato di salvataggio"
+  },
+  "modeMenu": {
+    "message": "Chiedi ogni volta"
+  },
+  "modeMenuDesc": {
+    "message": "Mostra un sottomenu con JPG, PNG e WebP"
+  },
+  "modeJpeg": {
+    "message": "Salva sempre come JPG"
+  },
+  "modeJpegDesc": {
+    "message": "Compresso, senza trasparenza"
+  },
+  "modePng": {
+    "message": "Salva sempre come PNG"
+  },
+  "modePngDesc": {
+    "message": "Lossless, supporta la trasparenza"
+  },
+  "modeWebp": {
+    "message": "Salva sempre come WebP"
+  },
+  "modeWebpDesc": {
+    "message": "Moderno, ottimo rapporto qualità/peso"
+  },
+  "sectionQuality": {
+    "message": "Qualità compressione"
+  },
+  "qualityNote": {
+    "message": "PNG è lossless: la qualità non è applicabile."
+  },
+  "sectionTheme": {
+    "message": "Aspetto"
+  },
+  "themeLight": {
+    "message": "Chiaro"
+  },
+  "themeDark": {
+    "message": "Scuro"
+  },
+  "themeAuto": {
+    "message": "Automatico"
+  },
+  "statusSaved": {
+    "message": "Impostazioni salvate ✓"
+  },
+  "statusSaveFailed": {
+    "message": "Impostazioni non salvate, riprova tra poco."
+  },
+  "statusLoadFailed": {
+    "message": "Impossibile caricare le impostazioni, ricarica la pagina."
+  }
+}

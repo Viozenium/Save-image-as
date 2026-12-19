@@ -27,7 +27,7 @@ async function rebuild(mode) {
 function createSubmenu() {
   chrome.contextMenus.create({
     id: "save-image",
-    title: "Salva immagine come...",
+    title: chrome.i18n.getMessage("menuSaveAs"),
     contexts: ["image"],
   });
 
@@ -46,7 +46,7 @@ function createDirectItem(mode) {
 
   chrome.contextMenus.create({
     id: "save-direct",
-    title: `Salva immagine come ${label}`,
+    title: chrome.i18n.getMessage("menuSaveAsFormat", [label]),
     contexts: ["image"],
   });
 }

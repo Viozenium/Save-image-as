@@ -1,10 +1,15 @@
 {
   "manifest_version": 3,
   "name": "Save Image As",
-  "version": "1.1.0",
-  "description": "Save images as JPG, PNG or WebP via context menu.",
+  "version": "1.2.0",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
+  "minimum_chrome_version": "123",
   "icons": {
-    "128": "assets/icons/icon.png"
+    "16": "assets/icons/icon-16.png",
+    "32": "assets/icons/icon-32.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
   },
   "permissions": ["contextMenus", "downloads", "storage", "notifications"],
   "host_permissions": ["<all_urls>"],

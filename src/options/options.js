@@ -1,8 +1,15 @@
 // Pagina impostazioni, collega i controlli del form allo storage condiviso.
 
 import { DEFAULTS } from "../shared/constants.js";
-import { readSettings, writeSettings } from "../shared/settings.js";
+import {
+  readSettings,
+  writeSettings,
+  onSettingChanged,
+} from "../shared/settings.js";
 import { applyTheme } from "./theme.js";
+import { localizePage } from "./i18n.js";
+
+localizePage();
 
 // --------------------------------------------
 // Elementi DOM
@@ -15,32 +22,37 @@ const jpegVal = document.getElementById("jpeg-quality-val");
 const webpVal = document.getElementById("webp-quality-val");
 const statusEl = document.getElementById("status");
 
+// storage.sync accetta 120 scritture al minuto, con questa attesa il limite non è raggiungibile nemmeno tenendo premuta una freccia sullo slider.
+const SAVE_DELAY = 600;
+
 // Finché le impostazioni salvate non sono state caricate le scritture sono sospese, un'interazione in quella finestra verrebbe sovrascritta dal load.
 let loaded = false;
 
 // --------------------------------------------
-// Feedback visivo "salvato"
+// Feedback visivo
 
 let statusTimer = null;
 
 function showSaved() {
-  statusEl.classList.add("visible");
   clearTimeout(statusTimer);
+  statusEl.textContent = chrome.i18n.getMessage("statusSaved");
+  statusEl.classList.remove("error");
+  statusEl.classList.add("visible");
   statusTimer = setTimeout(() => statusEl.classList.remove("visible"), 1800);
 }
 
+// Gli errori restano visibili fino al salvataggio successivo.
+function showError(message) {
+  clearTimeout(statusTimer);
+  statusEl.textContent = message;
+  statusEl.classList.add("visible", "error");
+}
+
 // --------------------------------------------
-// Utility
+// Aggiornamento dei controlli
 
 function fmt(value) {
   return `${Math.round(Number(value) * 100)}%`;
-}
-
-function checkedValue(radios, fallback) {
-  for (const radio of radios) {
-    if (radio.checked) return radio.value;
-  }
-  return fallback;
 }
 
 function check(name, value) {
@@ -50,66 +62,113 @@ function check(name, value) {
   if (radio) radio.checked = true;
 }
 
+const RENDERERS = {
+  saveMode: (value) => check("mode", value),
+  theme: (value) => {
+    check("theme", value);
+    applyTheme(value);
+  },
+  jpegQuality: (value) => {
+    jpegSlider.value = value;
+    jpegVal.textContent = fmt(value);
+  },
+  webpQuality: (value) => {
+    webpSlider.value = value;
+    webpVal.textContent = fmt(value);
+  },
+};
+
+// Le chiavi con una modifica locale non ancora salvata non vengono toccate.
+function render(settings) {
+  for (const [key, renderer] of Object.entries(RENDERERS)) {
+    if (key in settings && !(key in pending)) renderer(settings[key]);
+  }
+}
+
 // --------------------------------------------
 // Salvataggio
 
-async function saveAll() {
+// Si scrivono solo le chiavi modificate, così due pagine aperte o un altro dispositivo non si sovrascrivono a vicenda.
+let pending = {};
+let saveTimer = null;
+
+function queueSave(key, value) {
   if (!loaded) return;
 
-  const theme = checkedValue(themeRadios, DEFAULTS.theme);
-  applyTheme(theme);
+  pending[key] = value;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flush, SAVE_DELAY);
+}
+
+async function flush() {
+  clearTimeout(saveTimer);
+  if (Object.keys(pending).length === 0) return;
+
+  const values = pending;
+  pending = {};
 
   try {
-    await writeSettings({
-      saveMode: checkedValue(modeRadios, DEFAULTS.saveMode),
-      jpegQuality: parseFloat(jpegSlider.value),
-      webpQuality: parseFloat(webpSlider.value),
-      theme,
-    });
+    await writeSettings(values);
     showSaved();
   } catch (err) {
     console.error("Salvataggio fallito:", err);
+    showError(chrome.i18n.getMessage("statusSaveFailed"));
+
+    // I controlli tornano a mostrare ciò che è davvero salvato.
+    try {
+      render(await readSettings());
+    } catch (readErr) {
+      console.error("Rilettura fallita:", readErr);
+    }
   }
 }
 
 // --------------------------------------------
 // Listener
 
-for (const radio of [...modeRadios, ...themeRadios]) {
-  radio.addEventListener("change", saveAll);
+for (const radio of modeRadios) {
+  radio.addEventListener("change", () => queueSave("saveMode", radio.value));
 }
+
+for (const radio of themeRadios) {
+  radio.addEventListener("change", () => {
+    applyTheme(radio.value);
+    queueSave("theme", radio.value);
+  });
+}
+
 jpegSlider.addEventListener("input", () => {
   jpegVal.textContent = fmt(jpegSlider.value);
+  queueSave("jpegQuality", parseFloat(jpegSlider.value));
 });
-jpegSlider.addEventListener("change", saveAll);
 
 webpSlider.addEventListener("input", () => {
   webpVal.textContent = fmt(webpSlider.value);
+  queueSave("webpQuality", parseFloat(webpSlider.value));
 });
-webpSlider.addEventListener("change", saveAll);
+
+// Chiudendo la pagina subito dopo una modifica non si aspetta il timer.
+window.addEventListener("pagehide", flush);
+
+for (const key of Object.keys(DEFAULTS)) {
+  onSettingChanged(key, (value) => render({ [key]: value }));
+}
 
 // --------------------------------------------
 // Caricamento impostazioni salvate
 
 async function load() {
-  let settings = DEFAULTS;
-
   try {
-    settings = await readSettings();
+    render(await readSettings());
+    loaded = true;
   } catch (err) {
-    console.error("Caricamento fallito, uso i default:", err);
+    // I controlli restano bloccati, salvare a partire dai default cancellerebbe le impostazioni reali.
+    console.error("Caricamento fallito:", err);
+    for (const input of document.querySelectorAll("input")) {
+      input.disabled = true;
+    }
+    showError(chrome.i18n.getMessage("statusLoadFailed"));
   }
-
-  check("mode", settings.saveMode);
-  check("theme", settings.theme);
-  applyTheme(settings.theme);
-
-  jpegSlider.value = settings.jpegQuality;
-  webpSlider.value = settings.webpQuality;
-  jpegVal.textContent = fmt(settings.jpegQuality);
-  webpVal.textContent = fmt(settings.webpQuality);
-
-  loaded = true;
 }
 
 load();

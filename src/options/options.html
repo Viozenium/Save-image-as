@@ -1,55 +1,55 @@
 <!doctype html>
-<html lang="it" data-theme="auto">
+<html data-theme="auto">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Impostazioni: Save Image As</title>
+    <title data-i18n="optionsTitle"></title>
+    <!-- Script classico e bloccante: il tema va applicato prima del primo disegno. -->
+    <script src="theme-init.js"></script>
     <link rel="stylesheet" href="options.css" />
   </head>
   <body>
     <h1>Save Image As</h1>
-    <div class="subtitle">
-      Converte e sanifica le immagini al momento del salvataggio.
-    </div>
+    <div class="subtitle" data-i18n="optionsSubtitle"></div>
 
-    <div class="section">
-      <div class="section-title">Formato di salvataggio</div>
+    <div class="section" role="radiogroup" aria-labelledby="format-title">
+      <div class="section-title" id="format-title" data-i18n="sectionFormat"></div>
 
       <label class="radio-option">
         <input type="radio" name="mode" value="menu" />
         <div>
-          <div class="radio-label">Chiedi ogni volta</div>
-          <div class="radio-desc">Mostra un sottomenu con JPG, PNG e WebP</div>
+          <div class="radio-label" data-i18n="modeMenu"></div>
+          <div class="radio-desc" data-i18n="modeMenuDesc"></div>
         </div>
       </label>
 
       <label class="radio-option">
         <input type="radio" name="mode" value="jpeg" />
         <div>
-          <div class="radio-label">Salva sempre come JPG</div>
-          <div class="radio-desc">Compresso, senza trasparenza</div>
+          <div class="radio-label" data-i18n="modeJpeg"></div>
+          <div class="radio-desc" data-i18n="modeJpegDesc"></div>
         </div>
       </label>
 
       <label class="radio-option">
         <input type="radio" name="mode" value="png" />
         <div>
-          <div class="radio-label">Salva sempre come PNG</div>
-          <div class="radio-desc">Lossless, supporta la trasparenza</div>
+          <div class="radio-label" data-i18n="modePng"></div>
+          <div class="radio-desc" data-i18n="modePngDesc"></div>
         </div>
       </label>
 
       <label class="radio-option">
         <input type="radio" name="mode" value="webp" />
         <div>
-          <div class="radio-label">Salva sempre come WebP</div>
-          <div class="radio-desc">Moderno, ottimo rapporto qualità/peso</div>
+          <div class="radio-label" data-i18n="modeWebp"></div>
+          <div class="radio-desc" data-i18n="modeWebpDesc"></div>
         </div>
       </label>
     </div>
 
-    <div class="section">
-      <div class="section-title">Qualità compressione</div>
+    <div class="section" role="group" aria-labelledby="quality-title">
+      <div class="section-title" id="quality-title" data-i18n="sectionQuality"></div>
 
       <div class="quality-row">
         <label for="jpeg-quality">JPG</label>
@@ -63,32 +63,30 @@
         <span class="quality-value" id="webp-quality-val"></span>
       </div>
 
-      <div class="quality-note">
-        PNG è lossless: la qualità non è applicabile.
-      </div>
+      <div class="quality-note" data-i18n="qualityNote"></div>
     </div>
 
-    <div class="section">
-      <div class="section-title">Aspetto</div>
+    <div class="section" role="radiogroup" aria-labelledby="theme-title">
+      <div class="section-title" id="theme-title" data-i18n="sectionTheme"></div>
 
       <div class="segmented">
         <label>
           <input type="radio" name="theme" value="light" />
-          Chiaro
+          <span data-i18n="themeLight"></span>
         </label>
         <label>
           <input type="radio" name="theme" value="dark" />
-          Scuro
+          <span data-i18n="themeDark"></span>
         </label>
         <label>
           <input type="radio" name="theme" value="auto" />
-          Automatico
+          <span data-i18n="themeAuto"></span>
         </label>
       </div>
     </div>
 
     <div class="status-bar">
-      <span id="status">Impostazioni salvate ✓</span>
+      <span id="status" role="status"></span>
     </div>
 
     <script type="module" src="options.js"></script>

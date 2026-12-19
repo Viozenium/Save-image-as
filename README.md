@@ -9,7 +9,7 @@ L'estensione aggiunge una voce al menu contestuale del browser che consente di s
 È pensata per chi ha la necessità di convertire rapidamente le immagini durante la navigazione, senza passare per editor o convertitori online.
 
 ### Requisiti
-1. Google Chrome (o browser basato su Chromium).
+1. Google Chrome 123 o successivo (o browser equivalente basato su Chromium).
 2. Installazione manuale tramite modalità sviluppatore.
 
 ### Installazione
@@ -38,7 +38,9 @@ Vai su `chrome://extensions` -> **Dettagli -> Opzioni estensione**.
 
 ```
 manifest.json
+_locales/          testi in italiano e inglese
 assets/icons/
+tests/             test automatici
 src/
   shared/          codice condiviso fra service worker e pagina opzioni
     constants.js     formati supportati e valori di default
@@ -55,12 +57,22 @@ src/
     options.css        stili e temi
     options.js         collegamento fra controlli e storage
     theme.js           applicazione del tema
+    theme-init.js      tema applicato prima del primo disegno
+    i18n.js            traduzione della pagina
 ```
 
 Il service worker usa i moduli ES (`"type": "module"` nel manifest).
 I listener sono registrati sincronicamente nell'entry point e tutti gli import sono statici, con `import()` dinamici Chrome non riuscirebbe a risvegliare il worker per gli eventi.
 
+### Test
+Serve Node.js 22 o successivo, non ci sono dipendenze da installare.
+
+```
+npm test
+```
+
 ### Note
+- L'interfaccia segue la lingua del browser: italiano, oppure inglese per tutte le altre lingue.
 - La conversione avviene interamente nel service worker tramite `createImageBitmap()` e `OffscreenCanvas`: non viene iniettato codice nelle pagine visitate.
 - L'orientamento EXIF viene applicato prima della conversione, così le foto ruotate non escono storte.
 - Le immagini SVG non sono supportate; GIF e WebP animati vengono convertiti al primo fotogramma.
@@ -87,7 +99,7 @@ This Chrome extension allows you to save any image directly from the context men
 The extension adds an entry to the browser's context menu that allows you to save images in the desired format. It is designed for users who need to quickly convert images while browsing, without relying on editors or online converters.
 
 ### Requirements
-1. Google Chrome (or Chromium-based browser).
+1. Google Chrome 123 or later (or an equivalent Chromium-based browser).
 2. Manual installation via developer mode (see Installation).
 
 ### Installation
@@ -116,7 +128,9 @@ Go to `chrome://extensions` -> **Details -> Extension options**.
 
 ```
 manifest.json
+_locales/          Italian and English texts
 assets/icons/
+tests/             automated tests
 src/
   shared/          code shared between service worker and options page
     constants.js     supported formats and default values
@@ -133,19 +147,29 @@ src/
     options.css        styles and themes
     options.js         wires controls to storage
     theme.js           theme application
+    theme-init.js      applies the theme before first paint
+    i18n.js            page translation
 ```
 
 The service worker uses ES modules (`"type": "module"` in the manifest).
 Listeners are registered synchronously in the entry point and all imports are static, with dynamic `import()` Chrome would fail to wake the worker for events.
 
+### Tests
+Requires Node.js 22 or later, there are no dependencies to install.
+
+```
+npm test
+```
+
 ### Notes
+- The interface follows the browser language: Italian, or English for every other language.
 - Conversion happens entirely in the service worker via `createImageBitmap()` and `OffscreenCanvas`: no code is injected into visited pages.
 - EXIF orientation is applied before conversion, so rotated photos are not saved sideways.
 - SVG images are not supported; animated GIF and WebP are converted to their first frame.
 - Non-`http`/`https` sources (e.g. `blob:` or `chrome://`) may not be reachable.
 
 ### Security
-Canvas re-encoding acts as a sanitizerm the image is decoded to pixels and re-encoded, so **metadata, payloads appended to the file, and polyglots** (files that are both a valid image and an archive or executable) never reach the disk
+Canvas re-encoding acts as a sanitizer: the image is decoded to pixels and re-encoded, so **metadata, payloads appended to the file, and polyglots** (files that are both a valid image and an archive or executable) never reach the disk.
 Filenames are sanitized too, including the bidirectional characters that can visually disguise the real extension.
 
 If conversion fails, the original file is **not** downloaded and the user is notified.
@@ -158,6 +182,17 @@ This project was created to save images in a specific format while browsing, avo
 ---
 
 ## Changelog
+
+### v1.2.0
+- Interfaccia tradotta in italiano e inglese in base alla lingua del browser.
+- Corretta la notifica di errore, che non compariva mai, con messaggi distinti per impostazioni, conversione e download.
+- Corretti i nomi file rifiutati dal browser (tilde, caratteri invisibili, nomi riservati con estensione) e il taglio di nomi come `photo-v1.2`.
+- Rilevate le interruzioni che avvengono a download già avviato.
+- Le impostazioni vengono salvate solo per la parte modificata, pagine aperte e dispositivi diversi non si sovrascrivono più.
+- Segnalati nella pagina impostazioni gli errori di caricamento e salvataggio.
+- Eliminato il lampo del tema sbagliato all'apertura delle impostazioni, migliorata l'accessibilità dei controlli.
+- Aggiunte le icone 16, 32 e 48, dichiarata la versione minima di Chrome (123).
+- Aggiunti i test automatici per i nomi file e le traduzioni.
 
 ### v1.1.0
 - Conversione spostata nel service worker (`createImageBitmap` + `OffscreenCanvas`), funziona su immagini cross-origin, dentro iframe e su pagine con CSP restrittiva.

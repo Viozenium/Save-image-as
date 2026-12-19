@@ -6,7 +6,27 @@ const CHUNK_SIZE = 0x8000;
 
 export async function downloadBlob(blob, filename) {
   const url = await blobToDataUrl(blob);
-  await chrome.downloads.download({ url, filename });
+
+  try {
+    await chrome.downloads.download({ url, filename });
+  } catch (err) {
+    // Chiudere la finestra "Salva con nome" è una scelta dell'utente, non un errore.
+    if (!/USER_CANCELED|canceled by the user/i.test(err?.message)) throw err;
+  }
+}
+
+// download() si risolve all'avvio, gli errori successivi (disco pieno, permessi, interruzioni) arrivano solo da onChanged.
+// L'origine si ricava da byExtensionId e non da una lista di id in memoria, che andrebbe persa alla chiusura del worker.
+export function onDownloadFailed(callback) {
+  chrome.downloads.onChanged.addListener(async (delta) => {
+    if (delta.state?.current !== "interrupted") return;
+
+    const [item] = await chrome.downloads.search({ id: delta.id });
+    if (item?.byExtensionId !== chrome.runtime.id) return;
+    if (item.error === "USER_CANCELED" || item.error === "USER_SHUTDOWN") return;
+
+    callback(item.error);
+  });
 }
 
 async function blobToDataUrl(blob) {
