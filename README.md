@@ -48,10 +48,20 @@ src/
   background/
     service-worker.js  entry point: registra i listener e collega i moduli
     menus.js           menu contestuale e mappatura voce -> formato
-    converter.js       fetch, decodifica e ri-codifica dell'immagine
     filename.js        costruzione e sanificazione del nome file
+    offscreen.js       apertura e chiusura del documento offscreen
+    referrer.js        regole di rete temporanee per il Referer
+    permissions.js     verifica dell'accesso ai siti
     downloader.js      consegna del blob a chrome.downloads
     notifier.js        notifiche all'utente
+  offscreen/
+    offscreen.html     documento nascosto in cui avviene la conversione
+    offscreen.js       entry point: riceve i lavori e restituisce i blob
+    fetcher.js         download dell'immagine originale
+    referrer.js        calcolo del Referer da inviare
+    converter.js       decodifica e ri-codifica
+    colors.js          riconoscimento di gamma estesa e 16 bit
+    errors.js          errori con il motivo da mostrare all'utente
   options/
     options.html       markup
     options.css        stili e temi
@@ -73,7 +83,11 @@ npm test
 
 ### Note
 - L'interfaccia segue la lingua del browser: italiano, oppure inglese per tutte le altre lingue.
-- La conversione avviene interamente nel service worker tramite `createImageBitmap()` e `OffscreenCanvas`: non viene iniettato codice nelle pagine visitate.
+- La conversione avviene in un documento offscreen dell'estensione, aperto solo quando serve: non viene iniettato codice nelle pagine visitate e i server lenti non interrompono il salvataggio.
+- Al sito dell'immagine viene inviato lo stesso Referer che invierebbe il browser con la sua regola predefinita, così funzionano anche molti siti con protezione hotlink. Se il sito lo rifiuta si riprova senza. Una pagina può però nascondere il Referer di proposito e l'estensione non può saperlo: se il sito risponde con un'immagine diversa, ad esempio un avviso anti-hotlink, viene salvata quella.
+- I colori a gamma estesa vengono conservati in Display P3, riconosciuti su un campione di circa 4 megapixel. I PNG a 16 bit restano a 16 bit se salvati in PNG, da Chrome 137 e fino a circa 134 megapixel, con una precisione di calcolo leggermente inferiore. Oltre, o con versioni precedenti, vengono salvati a 8 bit. Le immagini HDR vengono convertite in SDR.
+- Limiti: 256 MB per il file originale, circa 268 megapixel, 65500 pixel per lato in JPG e 16383 in WebP. Oltre questi valori viene mostrata una notifica. Le immagini più grandi richiedono circa 3 GB di memoria durante la conversione.
+- Se l'estensione è abilitata in incognito, le immagini salvate da una finestra in incognito usano i cookie e compaiono nei download del profilo normale.
 - L'orientamento EXIF viene applicato prima della conversione, così le foto ruotate non escono storte.
 - Le immagini SVG non sono supportate; GIF e WebP animati vengono convertiti al primo fotogramma.
 - Le sorgenti non `http`/`https` (ad esempio `blob:` o `chrome://`) possono non essere raggiungibili.
@@ -82,9 +96,9 @@ npm test
 Il re-encode via canvas è una sanificazione, l'immagine viene decodificata a pixel e ri-codificata, quindi **metadati, payload appesi in coda al file e polyglot** (file che sono insieme immagine valida e archivio o eseguibile) non arrivano mai al disco.
 Anche il nome file viene sanificato, inclusi i caratteri bidirezionali che permettono di mascherare a schermo l'estensione reale.
 
-Se la conversione fallisce, il file originale **non** viene scaricato e l'utente riceve una notifica.
+Se la conversione fallisce, il file originale **non** viene scaricato e l'utente riceve una notifica. L'originale non viene salvato nemmeno nella cache del browser.
 
-L'estensione richiede il permesso su tutti i siti (`<all_urls>`) per poter scaricare le immagini indipendentemente dalle restrizioni CORS della pagina.
+L'estensione richiede il permesso su tutti i siti (`<all_urls>`) per poter scaricare le immagini indipendentemente dalle restrizioni CORS della pagina. Se l'accesso viene limitato dai dettagli dell'estensione, le immagini dei siti esclusi in genere non si possono salvare e una notifica lo indica.
 
 ### Motivazione
 Questo progetto nasce dalla necessità di salvare immagini in un formato specifico durante la navigazione, evitando di dover usare strumenti esterni o convertitori online ad ogni occasione.
@@ -138,10 +152,20 @@ src/
   background/
     service-worker.js  entry point: registers listeners and wires modules
     menus.js           context menu and menu item -> format mapping
-    converter.js       image fetch, decode and re-encode
     filename.js        filename building and sanitization
+    offscreen.js       opens and closes the offscreen document
+    referrer.js        temporary network rules for the Referer
+    permissions.js     site access check
     downloader.js      hands the blob to chrome.downloads
     notifier.js        user notifications
+  offscreen/
+    offscreen.html     hidden document where conversion happens
+    offscreen.js       entry point: receives jobs and returns blobs
+    fetcher.js         downloads the original image
+    referrer.js        computes the Referer to send
+    converter.js       decode and re-encode
+    colors.js          wide gamut and 16-bit detection
+    errors.js          errors carrying the reason shown to the user
   options/
     options.html       markup
     options.css        styles and themes
@@ -163,7 +187,11 @@ npm test
 
 ### Notes
 - The interface follows the browser language: Italian, or English for every other language.
-- Conversion happens entirely in the service worker via `createImageBitmap()` and `OffscreenCanvas`: no code is injected into visited pages.
+- Conversion happens in an offscreen document of the extension, opened only when needed: no code is injected into visited pages and slow servers do not interrupt the save.
+- The image's site receives the same Referer the browser would send under its default policy, so many sites with hotlink protection work too. If the site refuses it, the request is retried without it. A page may however hide the Referer on purpose and the extension cannot know: if the site answers with a different image, such as an anti-hotlink notice, that image is saved.
+- Wide-gamut colors are preserved as Display P3, detected on a sample of about 4 megapixels. 16-bit PNGs stay 16-bit when saved as PNG, from Chrome 137 and up to about 134 megapixels, with slightly lower computing precision. Beyond that, or on older versions, they are saved as 8-bit. HDR images are converted to SDR.
+- Limits: 256 MB for the original file, about 268 megapixels, 65500 pixels per side for JPG and 16383 for WebP. A notification is shown beyond these values. The largest images need about 3 GB of memory during conversion.
+- If the extension is allowed in incognito, images saved from an incognito window use the cookies and appear in the downloads of the regular profile.
 - EXIF orientation is applied before conversion, so rotated photos are not saved sideways.
 - SVG images are not supported; animated GIF and WebP are converted to their first frame.
 - Non-`http`/`https` sources (e.g. `blob:` or `chrome://`) may not be reachable.
@@ -172,9 +200,9 @@ npm test
 Canvas re-encoding acts as a sanitizer: the image is decoded to pixels and re-encoded, so **metadata, payloads appended to the file, and polyglots** (files that are both a valid image and an archive or executable) never reach the disk.
 Filenames are sanitized too, including the bidirectional characters that can visually disguise the real extension.
 
-If conversion fails, the original file is **not** downloaded and the user is notified.
+If conversion fails, the original file is **not** downloaded and the user is notified. The original is not stored in the browser cache either.
 
-The extension requires all-sites access (`<all_urls>`) in order to fetch images regardless of the page's CORS restrictions.
+The extension requires all-sites access (`<all_urls>`) in order to fetch images regardless of the page's CORS restrictions. If access is restricted from the extension's details, images from excluded sites usually cannot be saved and a notification says so.
 
 ### Motivation
 This project was created to save images in a specific format while browsing, avoiding the need to use external tools or online converters each time.
@@ -182,6 +210,17 @@ This project was created to save images in a specific format while browsing, avo
 ---
 
 ## Changelog
+
+### v1.3.0
+- Inviato il Referer della pagina, anche dagli iframe e dopo un redirect, i siti con protezione hotlink non rifiutano più l'immagine.
+- Conversione spostata in un documento offscreen, un server lento non interrompe più il salvataggio.
+- Download tramite URL `blob:` al posto dei data URL e conversione senza passare dalla GPU: una foto da 12 megapixel si salva in circa 0,3 secondi invece di 0,75, un'immagine da 256 megapixel usa circa 3 GB di memoria invece di 8.
+- Aggiunti limiti di dimensione e notifiche dedicate per immagini troppo grandi, non fornite dal sito o su siti a cui l'utente ha negato l'accesso all'estensione.
+- Una notifica per ogni immagine non salvata, prima restava visibile solo l'ultima.
+- Conservati i colori Display P3 e i 16 bit per canale da PNG a PNG.
+- Corretto il limite dei JPG, oltre 65500 pixel per lato l'immagine veniva ritagliata senza avviso.
+- L'originale viene scaricato senza usare la cache del browser.
+- Aggiunti i permessi `offscreen` e `declarativeNetRequestWithHostAccess`.
 
 ### v1.2.0
 - Interfaccia tradotta in italiano e inglese in base alla lingua del browser.

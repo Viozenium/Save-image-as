@@ -23,6 +23,15 @@
   "notifySettings": {
     "message": "Could not read the settings. Try again."
   },
+  "notifyFetch": {
+    "message": "The site did not provide the image: it may block external downloads or not be responding."
+  },
+  "notifyNoAccess": {
+    "message": "The extension does not have access to this site. Allow it from the extension's details, in the site access settings."
+  },
+  "notifyTooLarge": {
+    "message": "The image is too large to be converted to the chosen format."
+  },
   "notifyConversion": {
     "message": "Could not convert the image. The original file was not downloaded: without conversion it cannot be made safe."
   },

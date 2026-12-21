@@ -23,6 +23,15 @@
   "notifySettings": {
     "message": "Impossibile leggere le impostazioni. Riprova."
   },
+  "notifyFetch": {
+    "message": "Il sito non ha fornito l'immagine: potrebbe bloccare i download esterni o non rispondere."
+  },
+  "notifyNoAccess": {
+    "message": "L'estensione non ha accesso a questo sito. Consentilo dai dettagli dell'estensione, nelle impostazioni di accesso ai siti."
+  },
+  "notifyTooLarge": {
+    "message": "L'immagine è troppo grande per essere convertita nel formato scelto."
+  },
   "notifyConversion": {
     "message": "Impossibile convertire l'immagine. Il file originale non è stato scaricato: senza conversione non può essere reso sicuro."
   },
